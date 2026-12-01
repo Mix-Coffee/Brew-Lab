@@ -36,7 +36,9 @@
     {{ if .Site.Params.footer.trademark }}<span>&copy; {{ .Site.Params.footer.trademark }}</span>{{ end }}
     {{ if .Site.Params.footer.author }}<span><a href="{{ .Site.BaseURL }}">{{ .Site.Params.Author.name }}</a></span>{{ end }}
     {{ if .Site.Params.footer.copyright }}<span>{{ .Site.Copyright | safeHTML }}</span>{{ end }}
-    {{ if .Site.Params.footer.rss }}<span class="bnav__copy-rss"><a href="{{ "posts/index.xml" | absLangURL }}" target="_blank" title="rss"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></span>{{ end }}
+    {{ if .Site.Params.footer.rss }}<span class="bnav__copy-rss"><a href="{{ "posts/index.xml" | absLangURL }}" target="_blank" title="rss">{{/* RSS 图标:24 网格画,墨迹 3.2~20.8 离边还有 3.2 单位,2.2 描边的一半不会被 viewBox 裁掉
+             (原来用 20 网格、墨迹顶到 20,右/下两条弧被裁成半截) */}}
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10.2a10.6 10.6 0 0 1 10.6 10.6"/><path d="M3.2 3.2a17.6 17.6 0 0 1 17.6 17.6"/><circle cx="4.3" cy="20.2" r="1.1"/></svg></a></span>{{ end }}
     {{ range .Site.Params.footer.topText }}<span>{{ . | safeHTML }}</span>{{ end }}
     {{ with .Site.Params.footer.bottomText }}{{ range . }}<span>{{ . | safeHTML }}</span>{{ end }}{{ end }}
   </div>
