@@ -1,19 +1,19 @@
 {{/* 站点自定义 <head> 注入点(主题 head.html 会包含此文件) */}}
 
 {{/* 首帧定色:必须放在 <head> 里同步执行。
-     主题的 bundle.js 在 body 末尾才写 data-theme,系统深色的访客会先看到一帧浅色底 ——
+     主题的 main.js 在 body 末尾才写 data-theme,系统深色的访客会先看到一帧浅色底 ——
      本站的渐变层、页脚、html 底色都只写了 [data-theme="dark"] 分支,没有 prefers-color-scheme 兜底。
-     判定逻辑与主题 main.js 的 detectOSColorTheme 一致(本地选过就用选过的,否则跟随系统),
-     之后主题再设同一个值,不会互相打架。 */}}
+     **深/浅一律跟随系统**(2026-12 用户要求):不读 localStorage 的旧选择,顺手把那个键清掉 ——
+     否则主题的 main.js 随后会拿它把颜色盖回去。系统切换时就地跟随,不用刷新。 */}}
 <script>
 (function () {
-  try {
-    var saved = localStorage.getItem('theme');
-    var mode = (saved === 'dark' || saved === 'light')
-      ? saved
-      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', mode);
-  } catch (e) {}
+  try { localStorage.removeItem('theme'); } catch (e) {}
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply(m) { document.documentElement.setAttribute('data-theme', m ? 'dark' : 'light'); }
+  apply(mq.matches);
+  var onChange = function (e) { apply(e.matches); };            /* 系统切换时实时跟随 */
+  if (mq.addEventListener) mq.addEventListener('change', onChange);
+  else if (mq.addListener) mq.addListener(onChange);            /* 老 Safari 兜底 */
 })();
 </script>
 
@@ -27,10 +27,9 @@
        stopPropagation() 就能拦住它(在同一元素上注册,后注册的反而吞不掉先注册的) */}}
 <script>
 (function () {
-  var KEY = 'theme';
+  /* 不写 localStorage:本站深/浅跟随系统,手动切换只对当前这一页有效,刷新后回到系统的值 */
   function apply(mode) {
     document.documentElement.setAttribute('data-theme', mode);
-    try { localStorage.setItem(KEY, mode); } catch (e) {}
   }
   function current() {
     return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
