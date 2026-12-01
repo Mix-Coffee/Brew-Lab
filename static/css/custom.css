@@ -1397,6 +1397,9 @@ html { overflow-y: scroll; }
   /* 手机换两行:「Powered by Hugo」单独居中在第二行,行尾/行首都不留分隔点。
      选择器权重必须与 .bnav__copy > span:not(:last-child)::after 相同才压得住(单写 .bnav__copy-rss::after 会被盖掉) */
   .bnav__copy > span.bnav__copy-rss::after { content: none; }
+  /* 「Powered by Hugo」独占一行:靠自然换行不可靠 —— 412/432 这类宽度的手机(如 Mix 2S 报的视口)
+     一行放得下就不换行了,所以直接给它整行宽度,任何宽度都落在第二行居中 */
+  .bnav__copy > span:last-child { flex: 0 0 100%; }
   .bnav__pill {
     --bnav-pad: 4px;
     --bnav-item-w: 46px;
