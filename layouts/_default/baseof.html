@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language }}">
+    <head>
+        {{ partial "head.html" . }}
+    </head>
+
+    {{ block "body" . }}
+        <body>
+    {{ end }}
+
+        <div class="container">
+            {{ partial "header.html" . }}
+
+            {{ block "main" . }}{{ end }}
+
+            {{ block "footer" . }}
+                {{ partial "footer.html" . }}
+            {{ end }}
+        </div>
+
+        {{/* 底部导航放在 .container 外面。站内跳转走 pjax,只替换 .container 的子节点;
+             放在里面的话每跳一次就被销毁重建一遍,固定位置会闪一下。
+             放外面它才是真正全局常驻的一个元素,进文章/换页都不动。
+             随之而来的账:当前项(滑块位置 --i)得由 static/js/bnav-drag.js 按 URL 自己跟。
+             主题升级时要跟主题的 baseof.html 对一遍再同步。 */}}
+        {{ partial "bottom-nav.html" . }}
+
+        {{ partial "javascript.html" . }}
+    </body>
+</html>

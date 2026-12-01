@@ -252,35 +252,34 @@ disableHugoGeneratorInject = false
     url  = "https://github.com/Mix-Coffee"
 
 [menu]
-  # Cheese-Lib:先占位(weight 0 → 排在"博客"前面)
+  # 底部导航固定装 Posts / 标签 / 分类 / 系列 四页;其余页面进左端档案盒菜单。
+  # 菜单一级只有 Cheese-Lib 与「关于」;「关于」是点击展开的下拉(父项 href=javascript:void(0)),
+  # 二级两项:Blogger(→ about/,这一页 title 也叫 Blogger)、Blogroll。
+  # 菜单排序看 identifier 不看 weight(menu.html 里 sort by .Identifier);二级子项按名字排。
   [[menu.main]]
     identifier = "0-cheese-lib"
     weight     = 0
     name       = "Cheese-Lib"
     url        = "cheese-lib/"
+
   [[menu.main]]
-    identifier  = "2-about"
-    weight      = 2
+    identifier  = "1-about"
+    weight      = 1
     name        = "关于"
     url         = "about/"
     hasChildren = true
-  
-  [[menu.main]]
-    identifier  = "me"
-    weight      = 1
-    name        = "Blogger"
-    url         = "about/me/"
-    parent      = "2-about"
 
   [[menu.main]]
-    identifier  = "blogroll"
-    weight      = 2
-    name        = "Blogroll"
-    url         = "blogroll/"
-    parent      = "2-about"
-
-  [[menu.main]]
-    identifier = "1-posts"
+    identifier = "2-me"
     weight     = 1
-    name       = "Posts"
-    url        = "posts/"
+    name       = "Blogger"
+    url        = "about/"
+    parent     = "1-about"
+
+  [[menu.main]]
+    identifier = "3-blogroll"
+    weight     = 2
+    name       = "Blogroll"
+    url        = "blogroll/"
+    parent     = "1-about"
+

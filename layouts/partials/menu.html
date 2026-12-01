@@ -2,8 +2,9 @@
      只改一处:二级菜单的链接也走 relLangURL。
 
      主题原写法是 <a href="{{ .URL }}">,即裸相对路径("about/me/""blogroll/")。
-     在首页(/)点没事,但站内任意非根页面(如 /posts/)点「关于 → Blogger」会被解析成
-     /posts/about/me/ → 404。加 relLangURL 后统一输出 /about/me/。 */}}
+     在首页(/)点没事,但站内任意非根页面(如 /posts/)点二级项会被解析成
+     /posts/<子项地址> → 404。加 relLangURL 后统一输出 /about/。 */}}
+{{/* 每一项左侧的小图标由 layouts/partials/menu-icon.html 按 identifier 给(2026-12) */}}
 <nav class="menu">
     <ul class="menu__inner">
         {{- $currentPage := . -}}
@@ -11,27 +12,29 @@
             {{ if .HasChildren }}
                 <div class="submenu">
                     <li class="dropdown">
-                    <a href="javascript:void(0)" class="dropbtn">{{ .Name }}</a>
+                    {{/* 父项只负责展开二级(点击),本身不跳转;
+                           /about/ 这一页由二级第一项 Blogger 承担,入口不丢 */}}
+                    <a href="javascript:void(0)" class="dropbtn">{{ partial "menu-icon.html" . }}{{ .Name }}</a>
                     <div class="dropdown-content">
                     {{ range .Children }}
-                        <a href="{{ .URL | relLangURL }}">{{ .Name }}</a>
+                        <a href="{{ .URL | relLangURL }}">{{ partial "menu-icon.html" . }}{{ .Name }}</a>
                     {{ end }}
                     </div>
                     </li>
                 </div>
             {{ else }}
-                <li><a href="{{ .URL | relLangURL }}">{{ .Name }}</a></li>
+                <li><a href="{{ .URL | relLangURL }}">{{ partial "menu-icon.html" . }}{{ .Name }}</a></li>
             {{ end }}
         {{- end }}
 
         {{- if .Site.Params.EnableGlobalLanguageMenu }}
         <ul class="submenu">
             <li class="dropdown">
-                <a href="javascript:void(0)" class="dropbtn">{{ .Language }}</a>
+                <a href="javascript:void(0)" class="dropbtn">{{ partial "menu-icon.html" (dict "Identifier" "lang") }}{{ .Language }}</a>
                 <div class="dropdown-content">
                     {{- if hugo.IsMultilingual }}
                         {{ range $.Translations }}
-                            <a title="{{ .Language }}" href="{{ .Permalink }}">{{ .Language }}</a>
+                            <a title="{{ .Language }}" href="{{ .Permalink }}">{{ partial "menu-icon.html" (dict "Identifier" "lang") }}{{ .Language }}</a>
                         {{ end }}
                     {{- end }}
                 </div>

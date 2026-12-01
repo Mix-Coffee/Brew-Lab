@@ -486,6 +486,10 @@
       if (!open) return;
       if (pop && pop.contains(e.target)) return;
       if (trigger.contains(e.target)) return;
+      // 站内跳转(pjax)只换内容,音频没断;这里把弹层关掉,看着就像"播放被刷新了"。
+      // 所以点链接、点底部导航都不关,只有点真正的空白处才收
+      var t = e.target;
+      if (t && t.closest && (t.closest('.bnav') || t.closest('a[href]'))) return;
       closePop();
     }, true);
     document.addEventListener('keydown', function (e) {

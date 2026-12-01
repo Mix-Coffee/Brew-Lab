@@ -460,9 +460,6 @@ html[data-theme="dark"] { background-color: #000000; }   /* data-theme 就挂在
   --dur-reveal: 400ms;    /* 主体揭示:深浅切换的圆形扩散 */
 }
 
-/* 汉堡图标:所有宽度都显示(主题原本只在窄屏显示) */
-.menu-trigger { display: block !important; }
-
 /* 弹出的菜单卡片 */
 nav.menu {
   position: absolute;
@@ -497,6 +494,25 @@ html.js-menu-ready nav.menu:not(.hidden) { display: block !important; }
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
+/* 从底部导航左端的档案盒打开时,菜单浮在整条导航的正上方居中弹出(桌面手机同一套)。
+   位置由 bnav-drag.js 按「胶囊中线 + 胶囊顶边 - 间距」写进 --menu-cx / --menu-bottom;
+   fixed 是因为菜单在 .header 里,absolute 的 bottom 会相对顶栏而不是视口。
+   中线对齐用 translate:-50%(按自身宽度回退一半,和 transform 那条动画互不干扰) */
+nav.menu.is-from-bottom {
+  position: fixed;
+  top: auto;
+  right: auto;
+  bottom: var(--menu-bottom, 150px);
+  left: var(--menu-cx, 50%);
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  animation: menu-in-up var(--dur-base) var(--ease-out-quart) both;
+}
+@keyframes menu-in-up {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
 /* 菜单项:竖排一行一个 */
 nav.menu .menu__inner { display: block; padding: 0; margin: 0; text-align: left; }
 nav.menu .menu__inner > li,
@@ -517,6 +533,21 @@ nav.menu a.dropbtn {
 }
 nav.menu a.dropbtn,
 nav.menu a.dropbtn:hover, nav.menu a.dropbtn:focus, nav.menu a.dropbtn:active { text-decoration: none; }
+/* 菜单每一项左侧的小图标(E 档案盒):线稿,颜色跟文字走,压一档透明度避免抢字 */
+nav.menu .menu-ico {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  vertical-align: -0.16em;
+  margin-right: 8px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
 nav.menu .menu__inner a:hover,
 nav.menu .submenu .dropdown-content a:hover { background: rgba(0, 0, 0, 0.06); }
 [data-theme="dark"] nav.menu .menu__inner a:hover,
@@ -560,6 +591,7 @@ nav.menu .submenu .dropdown-content a {
 /* 主题自带 .submenu .dropdown:hover .dropdown-content { display: block },
    所以只要鼠标停在「关于」上就一直是展开态 —— 必须显式覆盖掉,改用点击控制。
    两条选择器权重相同(0,4,1),靠先后顺序决胜,所以覆盖写在前面、.open 写在后面。 */
+/* 悬停不展开(用户要求):二级只由点击父项展开,见 .dropdown.open */
 nav.menu .submenu .dropdown:hover .dropdown-content { display: none; }
 
 /* 展开:由 JS 在点击「关于」时加 .open 类触发(不再用 :hover) */
@@ -608,18 +640,13 @@ nav.menu .menu__inner > .submenu { animation: item-in var(--dur-base) var(--ease
   /* 三个图标左→右:深浅切换 → 音符 → 汉堡(order 整数排序) */
   .header__right .theme-toggle { order: 1; margin-right: 15px; margin-left: 0; }
   .header__right .header-note  { order: 2; margin-right: 13.5px; margin-left: 0; }
-  .header__right .menu-trigger { order: 3; }
 
-  /* 后退 / 前进:排在三横右边 */
+  /* 后退 / 前进 */
   .header__right .nav-back { order: 4; margin-left: 13.5px; }
   .header__right .nav-fwd  { order: 5; margin-left: 16px; }
 }
 
-/* 汉堡图标按下的回弹 */
-.menu-trigger { transition: transform var(--dur-fast) ease-out; }
-.menu-trigger:active { transform: scale(.88); }
-
-/* 顶栏音符图标:尺寸/间距与深浅切换、汉堡保持一致(24×24) */
+/* 顶栏音符图标:尺寸/间距与深浅切换保持一致(24×24) */
 .header__right .header-note {
   display: flex;
   align-items: center;
@@ -640,7 +667,6 @@ nav.menu .menu__inner > .submenu { animation: item-in var(--dur-base) var(--ease
    墨迹正好 18px;音符和三横本来就是 18,不用动。 */
 .header__right .theme-toggle svg { width: 22.35px; height: 22.35px; transform: translateY(0.67px); }
 .header__right .header-note svg { width: 24px; height: 24px; }
-.header__right .menu-trigger svg { width: 24px; height: 24px; }
 
 /* ============================================================
    深浅切换:新主题以圆形从图标中心向外扩散(View Transitions API)
@@ -669,7 +695,6 @@ nav.menu .menu__inner > .submenu { animation: item-in var(--dur-base) var(--ease
   /* 间距 = 桌面 × 0.8(15→12、17.5→14、13.5→11、16→13),比例一致但更紧凑 */
   .header__right .theme-toggle { order: 2; margin-right: 12px; margin-left: 0; }
   .header__right .header-note  { order: 1; margin-right: 11px; margin-left: 0; }
-  .header__right .menu-trigger { order: 0; margin-left: 3px; }
   /* 五个图标要塞得下:箭头做小一点,间距收紧(390 屏总宽 136.4,logo 220.8,合计 357.2 < 358) */
   .header__right .nav-back { order: -1; margin-left: 11px; }
   .header__right .nav-fwd  { order: -2; margin-left: 13px; }
@@ -678,7 +703,7 @@ nav.menu .menu__inner > .submenu { animation: item-in var(--dur-base) var(--ease
 /* 尊重系统的"减弱动态效果" */
 @media (prefers-reduced-motion: reduce) {
   nav.menu, nav.menu .menu__inner > li, nav.menu .menu__inner > .submenu,
-  nav.menu .submenu .dropdown-content, .menu-trigger {
+  nav.menu .submenu .dropdown-content {
     animation: none !important;
     transition: none !important;
   }
@@ -764,15 +789,14 @@ body.home .hero__art > svg { display: block; width: 100%; height: 100%; }
      padding-top = 顶栏高度 71px(20+31+20),其余空间由 flex 居中分配;
      原来那条把酒瓶锁在视口 42% 的 calc 公式已停用,想恢复见 git 历史 */
   body.home .content-center { padding-top: 71px; justify-content: center; }
+  /* 版权信息仍在最底边(8px);底部悬浮导航在它上面(bottom 46),两者不重叠 */
   .footer { padding-bottom: 8px; }        /* 首页/二级页统一:页脚底边留 8px(主题默认 14px,差 6px 就是版权行高低不一致的原因) */
 
   .header { padding: 20px 32px; }
   .logo__text { font-size: 20px; letter-spacing: 0.8px; }   /* 左上角 logo:字号 20px,字距 0.8px */
   .header .logo__mark svg { height: 22px; vertical-align: -4px; }
-  .header__right .theme-toggle, .header__right .menu-trigger { width: 24px; height: 24px; }
-  .header__right .menu-trigger svg { width: 24px; height: 24px; }
-  .header__right .theme-toggle { margin-right: 15px; }
-  .header__right .menu-trigger { margin-left: 4px; }
+  .header__right .theme-toggle { width: 24px; height: 24px; }
+    .header__right .theme-toggle { margin-right: 15px; }
   .hero__handle { font-size: 2.7em; }
   /* 首页两栏:左列 = 碰杯主视觉 + @Mix-Coffee + 三个社交图标;右列 = 点阵字 */
   body.home .hero-row {
@@ -803,7 +827,8 @@ body.home .hero__art > svg { display: block; width: 100%; height: 100%; }
   body.home { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
   body.home .container { height: auto; min-height: 100vh; min-height: 100dvh; }
   body.home .content-center { padding-top: 58px; justify-content: center; }   /* 手机:顶栏 58px 以下居中 */
-  /* 手机端页脚:只留 iPhone 手势条的安全区,不再额外加呼吸位(2026-11 他要求整体下移 25px) */
+  /* 手机端页脚:只留 iPhone 手势条的安全区,不再额外加呼吸位(2026-11 他要求整体下移 25px)。
+     底部悬浮导航不占这里的高度,它自己抬到版权行上面(bottom 32) */
   .footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
   /* 顶栏 logo 实测值(390 宽):文字 16px / 图案 22px / 图标 24px
@@ -1079,7 +1104,6 @@ html[data-is-playing="true"] .mp-pop .controls .ico-pause {opacity:1;transform:s
   /* 320 这种超窄屏再收一档 */
   .header__right .theme-toggle { margin-right: 7px; }
   .header__right .header-note  { margin-right: 6px; }
-  .header__right .menu-trigger { margin-left: 2px; }
   .header__right .nav-back { margin-left: 7px; }
   .header__right .nav-fwd  { margin-left: 8px; }
 }
@@ -1098,3 +1122,321 @@ html[data-is-playing="true"] .mp-pop .controls .ico-pause {opacity:1;transform:s
 .post-info .post-author svg {
   margin-right: .35em;
 }
+
+
+
+
+/* ============================================================
+   底部悬浮导航(2026-12 新增,参考用户给的两张图 + 日历那条)
+   结构:<nav.bnav>(全宽定位层)> <div.bnav__pill>(胶囊)
+          > 滑块 + 啤酒杯 + 竖线 + 五个图标 + 竖线 + 废纸篓
+   · 两头各一格(左啤酒杯 = 品牌,右废纸篓 = 工具),两格同款圆角方块,
+     中间五个图标由两条竖线夹住 —— 和参考图的分组方式一致
+   · 选中态 = 一块胶囊滑块(--i 决定停在第几个),位置全由 CSS 变量算,不靠 JS
+   · 跨浏览器:同时写 -webkit-backdrop-filter;不支持毛玻璃的走 @supports 实色兜底;
+     不用 corner-shape(Safari 不认,写了圆角两端会不一样)
+   ============================================================ */
+/* 底部悬浮层:胶囊 + 版权行装在一起,整层固定 —— 版权信息看起来和导航是同一层,
+   而不是随页面滚动的页脚。z-index 压在内容之上、顶栏(90)之下。 */
+/* 有滚动条和没滚动条的页面,文档宽度差一条滚动条(桌面约 15px);
+   底部这层是 fixed + left/right:0,宽度跟着变 → 居中的胶囊会左右跳 7~8px。
+   预留滚动条槽位,每个页面宽度恒定,导航位置就钉死了 */
+/* 底部这层是 fixed + left/right:0,宽度 = 初始包含块,会跟着滚动条走:
+   有滚动条的页面比没有的窄一条滚动条,居中的胶囊就左右跳 4~8px(Windows 15px 滚动条下更明显)。
+   实测 scrollbar-gutter:stable 在「本来就没溢出」的页面上不预留(首页 body 还是 overflow:hidden),
+   所以直接把滚动条常驻:每个页面宽度都恒定,胶囊位置钉死。
+   代价是短页面右侧有一条空的滚动条槽,换来的是导航绝对不位移。 */
+html { overflow-y: scroll; }
+
+.bnav-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;               /* 只让胶囊和版权行接收点击,两侧空白不挡内容 */
+}
+
+.bnav {
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* 版权行:跟着悬浮层一起固定在胶囊正下方,不滚走 */
+.bnav__copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--copy-gap, 10px);
+  padding: 0 16px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: inherit;
+  opacity: 0.55;
+  pointer-events: auto;
+  text-align: center;
+}
+/* 版权各项之间用间隔点分开:点挂在前一项末尾(不是后一项开头),
+   这样窄屏换行时不会出现「·」打头的情况,最后一项后面也不留点 */
+.bnav__copy > span:not(:last-child)::after {
+  content: '·';
+  margin-left: var(--copy-gap, 10px);
+}
+.bnav__copy a { color: inherit; text-decoration: none; }
+.bnav__copy a:hover { opacity: 0.75; text-decoration: underline; }
+/* RSS 图标要和文字中心线对齐。vertical-align 这条路走不通:
+   middle 是按「基线 + 半个 x-height」算的,视觉上偏低;block 又会顶到行盒顶部。
+   改成让图标那一段自己做 flex 居中,图标和文字行的几何中心就完全重合 */
+.bnav__copy-rss { display: inline-flex; align-items: center; }
+.bnav__copy svg { display: block; }
+
+.bnav__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  touch-action: pan-y;                /* 横向拖动归我们处理(拖动滑块),竖向滚动照旧 */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.58));
+  border: 1px solid rgba(255, 255, 255, 0.70);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+}
+[data-theme="dark"] .bnav__pill {
+  background: rgba(27, 28, 29, 0.76);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+/* 不支持毛玻璃的浏览器(旧 Firefox / 关掉效果的系统):退回实色,不至于糊成一片 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bnav__pill { background: rgba(250, 250, 250, 0.94); }
+  [data-theme="dark"] .bnav__pill { background: rgba(27, 28, 29, 0.96); }
+}
+
+/* 两端那两格:同一套圆角方块底,左边装啤酒杯、右边装废纸篓,纯装饰不可点 */
+.bnav__slot {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  margin: 0;                          /* 左边那格是 <button>,把浏览器默认样式清掉 */
+  padding: 0;
+  border: 0;
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 999px;               /* 与外层胶囊、中间滑块同一个圆角 */
+  background: none;                   /* 不再垫底圆:白背景上那层淡色会看着像「白底图标」 */
+  color: #000;                        /* 与中间五项同色 */
+}
+/* 主题的 main.css 里有 button, .button, a.button { background: #fafafa } 和它的 [data-theme] 版本,
+   选择器是 (0,1,1),比单个 .bnav__slot (0,1,0) 更狠 —— 这就是「白底图标」的来源。
+   这里用 .bnav .bnav__slot (0,2,0) 压过去,别用 !important。 */
+.bnav .bnav__slot { background: transparent; }
+[data-theme="dark"] .bnav__slot { color: #FFF; }
+/* 左格是菜单按钮(档案盒),右格是废纸篓,都只留线稿图标 */
+.bnav__slot--menu { color: #000; }
+[data-theme="dark"] .bnav__slot--menu { color: #FFF; }
+.bnav__slot--bin { color: #000; }
+[data-theme="dark"] .bnav__slot--bin { color: #FFF; }
+.bnav__slot--bin svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 左格文件夹:线稿,描边参数与右边废纸篓一致,两边分量才对得上 */
+.bnav__slot--menu svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 竖分割线:1px,不吃 flex 空间,两侧留白由 --bnav-sep-mx 控制 */
+.bnav__sep {
+  flex: 0 0 auto;
+  width: var(--bnav-sep-w);
+  margin: 0 var(--bnav-sep-mx);
+  border-radius: 1px;
+  background: rgba(46, 32, 24, 0.14);
+}
+[data-theme="dark"] .bnav__sep { background: rgba(255, 255, 255, 0.16); }
+
+/* 选中滑块:左边距 = 内边距 + 左边那格 + 间距 + 竖线 + 两侧留白 + 间距;
+   位置 = --i × (条宽 + 间距)。全部走变量,改上面任何一个数值这里自动跟随 */
+.bnav__thumb {
+  position: absolute;
+  top: var(--bnav-pad);
+  left: calc(var(--bnav-pad) + var(--bnav-slot-w) + var(--bnav-gap)
+             + var(--bnav-sep-w) + 2 * var(--bnav-sep-mx) + var(--bnav-gap));
+  width: var(--bnav-item-w);
+  height: var(--bnav-item-h);
+  border-radius: 999px;
+  background: rgba(46, 32, 24, 0.60);   /* 暖炭灰:纯黑太重;0.60 是最淡且白图标仍清楚的一档。
+                                           滑块和图标是明确的前后关系,不再有半透明叠影 */
+  box-shadow: none;
+  transform: translateX(calc(var(--i, 0) * (var(--bnav-item-w) + var(--bnav-gap))));
+  transition: transform var(--dur-base) var(--ease-out-quart);
+  pointer-events: none;
+}
+[data-theme="dark"] .bnav__thumb {
+  background: #FFF;
+  box-shadow: none;
+}
+
+.bnav__item {
+  position: relative;
+  z-index: 1;                         /* 图标压在滑块上面 */
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 999px;               /* 与外层胶囊同款圆角 */
+  color: #000;                        /* 图标纯黑 */
+  transition: color var(--dur-fast) ease-out,
+              background-color var(--dur-fast) ease-out,
+              transform var(--dur-fast) ease-out;
+}
+[data-theme="dark"] .bnav__item { color: #FFF; }
+
+.bnav__item svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- 六个图标的视觉大小归一 ----------
+   线稿都画在 24 网格里,但各自留白不一样,给同一个 px 尺寸看着就不齐:
+   同一基准下实测墨迹「几何平均」相差最多 13.9%(标签 17.57 / 系列 18.33 偏大,基准 16.2)。
+   这里按「墨迹几何平均」放缩:每个图标 = 基准 × 系数,乘完后六个的视觉分量一致。
+   (系数 = 目标质心 16.2 ÷ 各自墨迹质心;改图标/换图形要重新量,别从旧图标抄系数)
+   本轮实测(桌面 1512 / 手机 390):16.09~16.37(差 1.7%)/ 15.36~15.63(差 1.8%)。 */
+.bnav__ico--menu     { width: calc(var(--bnav-ico) * 0.955); height: calc(var(--bnav-ico) * 0.955); }
+.bnav__ico--posts    { width: calc(var(--bnav-ico) * 1.000); height: calc(var(--bnav-ico) * 1.000); }
+.bnav__ico--tags       { width: calc(var(--bnav-ico) * 0.922); height: calc(var(--bnav-ico) * 0.922); }
+.bnav__ico--categories { width: calc(var(--bnav-ico) * 0.931); height: calc(var(--bnav-ico) * 0.931); }
+.bnav__ico--series     { width: calc(var(--bnav-ico) * 0.884); height: calc(var(--bnav-ico) * 0.884); }
+.bnav__ico--bin      { width: calc(var(--bnav-ico) * 0.932); height: calc(var(--bnav-ico) * 0.932); }
+
+/* 高亮:滑块到哪儿,那一格图标就翻成反色(浅色主题黑滑块白图标) */
+.bnav__item.is-active,
+.bnav__item.is-near { color: #FFF; }
+[data-theme="dark"] .bnav__item.is-active,
+[data-theme="dark"] .bnav__item.is-near { color: #000; }
+
+/* 悬停一律不给反馈:不垫底色、不变色(只剩按下时的缩放)。
+   主题的 a.button/button 规则带 (0,1,1) 权重,这里用 .bnav .xxx:hover 压住 */
+@media (hover: hover) and (pointer: fine) {
+  .bnav .bnav__item:hover { background: transparent; color: #000; }
+  [data-theme="dark"] .bnav .bnav__item:hover { background: transparent; color: #FFF; }
+  .bnav .bnav__item.is-active:hover,
+  .bnav .bnav__item.is-near:hover { background: transparent; color: #FFF; }
+  [data-theme="dark"] .bnav .bnav__item.is-active:hover,
+  [data-theme="dark"] .bnav .bnav__item.is-near:hover { background: transparent; color: #000; }
+  .bnav .bnav__slot:hover { background: transparent; color: #000; }
+  [data-theme="dark"] .bnav .bnav__slot:hover { background: transparent; color: #FFF; }
+}
+.bnav__item:active { transform: scale(0.9); }
+
+/* 拖动中:① 滑块关掉过渡,直接跟手 ② 提到独立图层
+   ③ 关掉胶囊的毛玻璃 —— 里面有一个元素在动,backdrop-filter 每帧都要重算底下的模糊,
+     这是拖动发涩的主因(胶囊本身 0.94 不透明度,关掉肉眼看不出差别)
+   ④ 不再把落点图标变深:滑块自己已经指明位置,两个图标同时变深才像「重叠」 */
+/* 当前页不在导航项里(比如 /about/):滑块淡出,别硬指到首页 */
+.bnav--off .bnav__thumb { opacity: 0; }
+.bnav__thumb { transition: transform var(--dur-base) var(--ease-out-quart), opacity var(--dur-fast) ease-out; }
+.bnav__pill.is-dragging .bnav__thumb { transition: none; will-change: transform; }
+.bnav__pill.is-dragging { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- 桌面(>=685px):胶囊高 50 = 条高 40 + 内边距 4×2 + 边框 2 ----------
+   版权行在悬浮层里紧跟胶囊下方(gap 7),与页面内容无关 */
+@media (min-width: 685px) {
+  .bnav-wrap { padding-bottom: 10px; }
+  .bnav__pill {
+    --bnav-pad: 4px;
+    --bnav-item-w: 58px;
+    --bnav-item-h: 40px;
+    --bnav-gap: 2px;
+    --bnav-slot-w: 40px;
+    --bnav-slot-h: 40px;
+    --bnav-sep-w: 1px;
+    --bnav-sep-mx: 5px;
+    --bnav-ico: 22px;                 /* 7 个图标的基准尺寸,各自再乘系数 */
+    padding: var(--bnav-pad);
+    gap: var(--bnav-gap);
+    border-radius: 999px;
+  }
+  .bnav__slot { width: var(--bnav-slot-w); height: var(--bnav-slot-h); }
+  .bnav__sep { height: 24px; }
+  .bnav__item { width: var(--bnav-item-w); height: var(--bnav-item-h); }
+}
+
+/* ---------- 手机(<685px):胶囊高 50 = 条高 40 + 内边距 4×2 + 边框 2 ----------
+   悬浮层底部加安全区,刘海屏不会压到手势条 */
+@media (max-width: 684px) {
+  .bnav-wrap { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
+  .bnav__copy { font-size: 11px; --copy-gap: 8px; }
+  .bnav__pill {
+    --bnav-pad: 4px;
+    --bnav-item-w: 46px;
+    --bnav-item-h: 40px;
+    --bnav-gap: 2px;
+    --bnav-slot-w: 30px;
+    --bnav-slot-h: 30px;
+    --bnav-sep-w: 1px;
+    --bnav-sep-mx: 3px;
+    --bnav-ico: 21px;
+    padding: var(--bnav-pad);
+    gap: var(--bnav-gap);
+    border-radius: 999px;
+  }
+  .bnav__slot { width: var(--bnav-slot-w); height: var(--bnav-slot-h); }
+  .bnav__sep { height: 20px; }
+  .bnav__item { width: var(--bnav-item-w); height: var(--bnav-item-h); }
+}
+
+/* ---------- 超窄屏(<=340px):再收一档,320 上也不会横向溢出 ---------- */
+@media (max-width: 340px) {
+  .bnav__pill { --bnav-item-w: 40px; --bnav-slot-w: 26px; --bnav-slot-h: 26px; --bnav-sep-mx: 2px; --bnav-ico: 19px; }
+}
+
+/* ============================================================
+   顶栏右侧那 4 个图标(深浅切换 / 音符 / 上一级 / 下一级)间距统一
+   坑:四个图标的方框都是 24px,但墨迹宽度差很多 —— 太阳 17.7、音符 12、
+   箭头只有 7。方框等距 16px 时,肉眼看到的间距是 26 / 30 / 34,越往后越散,
+   这就是"看着不统一"的原因。所以按墨迹半宽做补偿,让四个视觉间距都是 26px。
+   手机端太阳的框是 22px(差 1px),视觉上分辨不出来,沿用同一套数值。
+   ============================================================ */
+.header__right { column-gap: 0; }
+.header__right .theme-toggle,
+.header__right .header-note,
+.header__right .nav-back,
+.header__right .nav-fwd { margin-left: 0; margin-right: 0; }
+/* 补偿后再按实测微调,四个视觉间距落到 26px 左右 */
+.header__right .theme-toggle { margin-right: 15.9px; }
+/* 音符→上一级 */
+.header__right .header-note  { margin-right: 12.2px; }
+/* 上一级→下一级 */
+.header__right .nav-back     { margin-right: 7.6px; }
+
+/* ============================================================
+   版权行从页脚挪进底部悬浮层后,页脚在文档流里是空的 ——
+   下面给页面底部留出悬浮层的高度,最后一行不会被胶囊/版权行盖住。
+   首页是整屏居中布局,不在这里加(见 body.home .container 那条)。
+   ============================================================ */
+body:not(.home) .container { padding-bottom: 104px; }
+body.home .container { padding-bottom: 40px; }   /* 抵掉原先页脚那行占的高度,首页主视觉仍居中在 51% 附近 */

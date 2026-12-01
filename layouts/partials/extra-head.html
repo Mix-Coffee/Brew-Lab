@@ -60,16 +60,15 @@
 })();
 </script>
 
-{{/* 桌面端也用汉堡菜单:主题按断点给 .menu-trigger 加 .hidden(宽屏隐藏汉堡),
-     这里移除并置 html.js-menu-ready —— 菜单卡片的显示由该 class 放行(避免首屏闪一下) */}}
+{{/* 菜单入口挪到底部导航左端那个三横了:顶栏的汉堡已删除,
+     这里只负责初始收起 + 置 html.js-menu-ready —— 菜单卡片的显示由该 class 放行(避免首屏闪一下) */}}
 <script>
 (function () {
   var collapsed = false;
   function ready() {
-    var trigger = document.querySelector('.menu-trigger');
-    if (trigger) trigger.classList.remove('hidden');        // 宽屏也要显示汉堡
     var menu = document.querySelector('nav.menu');
-    if (menu && !collapsed) menu.classList.add('hidden');   // 初始收起 —— 主题的汉堡点击负责切换
+    // 初始收起;窗口尺寸变化后也收起 —— 主题的 resize 逻辑会在宽屏把菜单展开,这里按回去
+    if (menu) menu.classList.add('hidden');
     collapsed = true;
     document.documentElement.classList.add('js-menu-ready');
   }
@@ -82,7 +81,7 @@
     menu.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('a.dropbtn') : null;
       if (!btn) return;
-      e.preventDefault();
+      e.preventDefault();                     /* 只展开,不跳转(/about/ 在二级第一项里) */
       var li = btn.parentNode;
       while (li && li.tagName !== 'LI') li = li.parentNode;
       if (!li) return;
@@ -97,7 +96,7 @@
     // 点菜单以外的任意空白处 → 整块菜单收起(三条杠自己负责开关,这里要放行)
     document.addEventListener('click', function (e) {
       if (menu.contains(e.target)) return;
-      if (e.target && e.target.closest && e.target.closest('.menu-trigger')) return;
+      if (e.target && e.target.closest && e.target.closest('.bnav__slot--menu')) return;   /* 底部导航左端那个三横就是触发器 */
       if (!menu.classList.contains('hidden')) menu.classList.add('hidden');
     });
     // Esc 也收起
@@ -119,3 +118,6 @@
 
 {{/* 顶栏音符图标 → 迷你播放器(懒加载:第一次点图标才拉 iTunes 数据) */}}
 <script src="{{ "js/note-player.js" | relURL }}" defer></script>
+
+{{/* 底部悬浮导航:拖动滑块换页 */}}
+<script src="{{ "js/bnav-drag.js" | relURL }}" defer></script>
