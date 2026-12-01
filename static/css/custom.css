@@ -1196,8 +1196,8 @@ html { overflow-y: scroll; }
    middle 是按「基线 + 半个 x-height」算的,视觉上偏低;block 又会顶到行盒顶部。
    改成让图标那一段自己做 flex 居中,图标和文字行的几何中心就完全重合 */
 .bnav__copy-rss { display: inline-flex; align-items: center; }
-.bnav__copy > span.bnav__copy-rss::after { content: none; }   /* 它后面就是「Powered by Hugo」,不要分隔点
-   (选择器要跟上一条 .bnav__copy > span:not(:last-child)::after 同等权重才压得住,单写 .bnav__copy-rss::after 会被它盖掉) */
+/* 注意:RSS 段后面的「·」只在手机端去掉(见文件末尾的手机段),
+   桌面是一行,那一点要留着 —— 他要的是「电脑一行、Powered 前面有点」。 */
 .bnav__copy svg { display: block; }
 
 .bnav__pill {
@@ -1394,6 +1394,9 @@ html { overflow-y: scroll; }
 @media (max-width: 684px) {
   .bnav-wrap { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
   .bnav__copy { font-size: 11px; --copy-gap: 8px; }
+  /* 手机换两行:「Powered by Hugo」单独居中在第二行,行尾/行首都不留分隔点。
+     选择器权重必须与 .bnav__copy > span:not(:last-child)::after 相同才压得住(单写 .bnav__copy-rss::after 会被盖掉) */
+  .bnav__copy > span.bnav__copy-rss::after { content: none; }
   .bnav__pill {
     --bnav-pad: 4px;
     --bnav-item-w: 46px;
