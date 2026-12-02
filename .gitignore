@@ -10,3 +10,11 @@ hugo.toml.bak
 Thumbs.db
 desktop.ini
 .vscode/
+# === 知识库(Quartz)构建输入,笔记不进仓库 ===
+wiki/content/
+wiki/node_modules/
+wiki/public/
+wiki/.quartz-cache/
+# === 知识库预览产物(hugo server 直接当静态页发,构建时由 scripts 生成,不进仓库)===
+static/cheese-lib/
+static/css/wiki-chrome.css
