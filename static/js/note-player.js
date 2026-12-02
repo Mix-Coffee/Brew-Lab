@@ -508,12 +508,22 @@
   /* 上一级 / 下一级:走博客自己的层级,不是浏览器的历史
        - 上一级:文章 → 文章列表(/posts/) → 首页(/)
        - 下一级:只有按过「上一级」之后才亮,作用是回到你刚离开的那一页 */
-  var upStack = [];   // 按过「上一级」时记下离开的页面
+  var UP_KEY = 'brewlab-up-stack';   // 存 sessionStorage:整页跳转(比如从知识库回首页)也不会丢
+  var upStack = (function () {
+    try { var v = JSON.parse(sessionStorage.getItem(UP_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  })();
+  function saveStack() { try { sessionStorage.setItem(UP_KEY, JSON.stringify(upStack)); } catch (e) {} }
 
   function parentPath(p) {
     if (!p || p === '/') return null;                               // 首页没有上一级
     var segs = p.split('/').filter(Boolean);
     if (segs.length > 1 && segs[0] === 'posts') return '/posts/';    // 文章 → 文章列表
+    // 知识库 /cheese-lib/…:一层层往上,直接挂在 /cheese-lib/ 下的回到博客首页
+    if (segs[0] === 'cheese-lib') {
+      if (segs.length <= 1) return '/';
+      return '/' + segs.slice(0, -1).join('/') + '/';
+    }
     return '/';                                                      // 其他页面 → 首页
   }
 
@@ -527,13 +537,16 @@
     var to = parentPath(location.pathname);
     if (!to) return;
     upStack.push(location.pathname);
+    saveStack();
     pjaxGo(to, true, '');
     paintArrows();
   }
 
   function goDown() {
     if (!upStack.length) return;
-    pjaxGo(upStack.pop(), true, '');
+    var to = upStack.pop();
+    saveStack();
+    pjaxGo(to, true, '');
     paintArrows();
   }
 
@@ -577,7 +590,17 @@
     return true;
   }
 
+  // 知识库(Quartz)页面没有 .container,原地换内容这条路走不通,一律整页跳转
+  function canPjax() { return !!document.querySelector('.container'); }
+  // 目标页是知识库时也用整页跳转:对面没有 .container,换不进去还得白跑一次 fetch
+  function canPjaxTo(href) {
+    if (!canPjax()) return false;
+    try { var u = new URL(href, location.href); if (/^\/cheese-lib(\/|$)/.test(u.pathname)) return false; } catch (e) {}
+    return true;
+  }
+
   function pjaxGo(href, push, hash) {
+    if (!canPjaxTo(href)) { location.href = href; return; }
     fetch(href, { credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
       .then(function (html) {
@@ -603,6 +626,7 @@
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target.closest ? e.target.closest('a') : null;
         if (!isInternalLink(a)) return;
+        if (!canPjax()) return;                       // 知识库页面交给浏览器/Quartz 自己路由
         var u = new URL(a.href, location.href);
         if (u.pathname === location.pathname && u.search === location.search) {
           // 点的是当前这一页(比如在首页点左上角 logo):浏览器会整页重载把音乐打断,
@@ -617,10 +641,13 @@
         }
         e.preventDefault();
         upStack.length = 0;                    // 自己点了别的页面,「下一级」失效
+        saveStack();
         pjaxGo(a.href, true, a.hash);
     });
     window.addEventListener('popstate', function () {
+      if (!canPjax()) return;                  // 知识库页面是整页跳转,历史由浏览器管
       upStack.length = 0;                    // 浏览器自己走的历史不参与「下一级」
+      saveStack();
       paintArrows();
       pjaxGo(location.href, false, location.hash);
     });
