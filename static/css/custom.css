@@ -425,6 +425,12 @@ body.home .header {
    回弹/辉光/下拉刷新一类的"越界反馈"。 */
 html, body { overscroll-behavior: none; }
 
+/* 隐藏竖向滚动条(页面照常可滚,只是不画那条灰色竖条)。
+   Firefox 用 scrollbar-width,Chrome/Safari 用 ::-webkit-scrollbar。
+   隐藏后滚动条不再占宽度,内容不会因为出现/消失滚动条而左右跳。 */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; }
+
 html { background-color: #FDECC7; }
 html[data-theme="dark"] { background-color: #000000; }   /* data-theme 就挂在 html 上,不能写成 [data-theme] html */
 
@@ -1450,3 +1456,97 @@ html { overflow-y: scroll; }
    ============================================================ */
 body:not(.home) .container { padding-bottom: 104px; }
 body.home .container { padding-bottom: 40px; }   /* 抵掉原先页脚那行占的高度,首页主视觉仍居中在 51% 附近 */
+
+/* ============================================================
+   系列页(/series/):可点击的合集条目(2026-12)
+   - 图标 = 底部导航「系列」那枚三层垛(layers),和导航同一套线条
+   - 贴主题:不用毛玻璃、不加阴影,靠「黑边框 + 底色深浅」分区
+   - 形状是圆角矩形,图标在文字左侧,内容居中
+   - 两端比例统一:字号 / 图标 / 内边距 / 圆角全部用 cqw 表达
+     (cqw = 卡片自身宽度的百分比),所以手机与桌面永远是同一比例,
+     宽 190.5 时就是:字 13px、图标 22px、内边距 10/14、圆角 14
+   - 仍分设备的只有两件事:列数(桌面 4 / 手机 2)与网格左右外扩
+   ============================================================ */
+main.posts ul.series-grid {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--series-gap, 6px);
+}
+/* 让卡片能按自身宽度换算 cqw */
+main.posts .series-grid__cell { margin: 0; padding: 0; container-type: inline-size; }
+
+main.posts a.series-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;                 /* 老浏览器兜底 */
+  gap: 5.25cqw;              /* = 10px @190.5 宽 */
+  width: 100%;
+  aspect-ratio: 191 / 54;    /* 两端同一个比例,高度随宽度算 */
+  padding: 10px 14px;        /* 兜底 */
+  padding: 5.25cqw 7.35cqw;  /* = 10px / 14px @190.5 宽 */
+  border: 3px solid #000;    /* 黑边:浅色主题 */
+  border-radius: 14px;       /* 兜底 */
+  border-radius: 7.35cqw;    /* = 14px @190.5 宽 */
+  background: transparent;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) ease-out,
+              transform var(--dur-fast) ease-out;
+}
+[data-theme="light"] main.posts a.series-card { color: #2e2018; }
+[data-theme="dark"] main.posts a.series-card {
+  color: rgba(244, 239, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.78);   /* 纯黑底上黑边看不见,深色反色成白边 */
+}
+
+main.posts .series-card__ico { display: block; flex: 0 0 auto; line-height: 0; }
+main.posts .series-card__ico svg {
+  display: block;
+  width: 22px;                /* 兜底 */
+  height: 22px;
+  width: 11.55cqw;            /* = 22px @190.5 宽 */
+  height: 11.55cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;          /* 线宽用固定 px,两端粗细才一致 */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 单行不折行:名字太长就省略号 */
+main.posts .series-card__name {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 13px;            /* 兜底 */
+  font-size: 6.82cqw;         /* = 13px @190.5 宽 */
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;     /* 主题在窄屏给整站 0.96px 字距,这里归零 */
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="light"] main.posts a.series-card:hover { background-color: rgba(0, 0, 0, 0.06); }
+  [data-theme="dark"]  main.posts a.series-card:hover { background-color: rgba(255, 255, 255, 0.10); }
+}
+main.posts a.series-card:active { transform: scale(0.98); }
+
+/* ---------- 分设备参数:只剩列数与网格外扩 ---------- */
+@media (min-width: 685px) {
+  main.posts ul.series-grid { margin-inline: -10px; --series-gap: 6px; }
+}
+@media (max-width: 684px) {
+  main.posts ul.series-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline: -6px;
+    --series-gap: 6px;
+  }
+}
