@@ -14,6 +14,14 @@
   var onChange = function (e) { apply(e.matches); };            /* 系统切换时实时跟随 */
   if (mq.addEventListener) mq.addEventListener('change', onChange);
   else if (mq.addListener) mq.addListener(onChange);            /* 老 Safari 兜底 */
+
+  /* Safari/Chrome 从往返缓存(bfcache)恢复页面时不会重新跑上面的首帧脚本,
+     可能把手动切换过的深浅状态带回来;恢复时再按当前系统主题校准一次。 */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    try { localStorage.removeItem('theme'); } catch (err) {}
+    apply(mq.matches);
+  });
 })();
 </script>
 
