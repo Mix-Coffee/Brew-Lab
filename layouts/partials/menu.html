@@ -17,13 +17,13 @@
                     <a href="javascript:void(0)" class="dropbtn">{{ partial "menu-icon.html" . }}{{ .Name }}</a>
                     <div class="dropdown-content">
                     {{ range .Children }}
-                        <a href="{{ .URL | relLangURL }}">{{ partial "menu-icon.html" . }}{{ .Name }}</a>
+                        <a href="{{ partial "menu-url.html" .URL }}">{{ partial "menu-icon.html" . }}{{ .Name }}</a>
                     {{ end }}
                     </div>
                     </li>
                 </div>
             {{ else }}
-                <li><a href="{{ .URL | relLangURL }}">{{ partial "menu-icon.html" . }}{{ .Name }}</a></li>
+                <li><a href="{{ partial "menu-url.html" .URL }}">{{ partial "menu-icon.html" . }}{{ .Name }}</a></li>
             {{ end }}
         {{- end }}
 

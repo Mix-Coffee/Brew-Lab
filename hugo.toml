@@ -260,7 +260,7 @@ disableHugoGeneratorInject = false
     identifier = "0-cheese-lib"
     weight     = 0
     name       = "Cheese-Lib"
-    url        = "cheese-lib/"
+    url        = "https://cheese-lib.pages.dev/"
 
   [[menu.main]]
     identifier  = "1-about"
