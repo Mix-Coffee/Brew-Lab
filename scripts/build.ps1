@@ -40,7 +40,7 @@ New-Item -ItemType Directory -Force $ContentDir | Out-Null
 $HomeMd = Join-Path $Root "wiki\home.md"
 if (Test-Path $HomeMd) { Copy-Item $HomeMd (Join-Path $ContentDir "index.md") -Force; Write-Host "  + 首页 wiki/home.md -> index.md" }
 
-# 白名单里有内容时,用 Git Bash 跑 scripts\wiki-sync.sh(需要 CHEESELIB_DEPLOY_KEY)
+# 白名单里有内容时,用 Git Bash 跑 scripts\wiki-sync.sh(需要 OBSIDIAN_DEPLOY_KEY)
 $Manifest = Join-Path $Root "wiki\content.manifest"
 $entries = @()
 if (Test-Path $Manifest) {
