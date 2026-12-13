@@ -1550,3 +1550,5 @@ main.posts a.series-card:active { transform: scale(0.98); }
     --series-gap: 6px;
   }
 }
+/* 阅读模式图标:使用 Cheese-Lib 顶栏同一个填充式开书图形 */
+nav.menu .menu-ico--reader { fill: currentColor !important; stroke: none !important; }
